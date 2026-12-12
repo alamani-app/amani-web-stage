@@ -339,7 +339,7 @@ async function accountWrite(kind,change){
    if(previous&&updated&&previous.u===updated.u&&previous.role===updated.role&&previous.p===updated.p)return '';
    let rows=base.rows.map(x=>x.id===change.id?updated:x).filter(Boolean);
    if(kind==='add'){if(previous)return 'تعذّرت إضافة المستخدم. حاول مرة ثانية.';rows.push(updated)}
-   const rowsObj={};rows.forEach(x=>{rowsObj[x.id]={rev:x.rev,u:x.u,role:x.role}});const next=parseAccountDoc({...base,rev,rows:rowsObj});
+   const rowsWire={};rows.forEach(x=>{rowsWire[x.id]={rev:x.rev,u:x.u,role:x.role}});const next={schema:base.schema,generation:base.generation,owner:base.owner,rev,rows:rowsWire};
    const written=await rtPut(ACC_PATH,next,g.etag);if(written===412)continue;
    if(shop!==syCode())return 'تغيّر المتجر الحالي. تحقّق من المتجر قبل المتابعة.';
    // A simultaneous poll can already have observed a successor of this committed write.
@@ -379,7 +379,7 @@ async function unlock(){const un=$('#un').value.trim(),pw=$('#pw').value;
   let g;try{g=await rtGet(ACC_PATH)}catch(e){g={data:null}}
   if(!g.data){
    // First-run bootstrap for the isolated test copy: rules allow roster creation only to the provisioned owner uid.
-   const boot=parseAccountDoc({schema:2,generation:accountId(),owner:j.localId,rev:1,rows:{'behPCnsXX3P28ScBOnkRZlT66gH3':{u:'كاشير تجريبي',role:'cashier',rev:1},'jEOChnqWBebeZkbcHsx6bdG6kg72':{u:'أدمن تجريبي',role:'admin',rev:1}}});
+   const boot={schema:2,generation:accountId(),owner:j.localId,rev:1,rows:{'behPCnsXX3P28ScBOnkRZlT66gH3':{u:'كاشير تجريبي',role:'cashier',rev:1},'jEOChnqWBebeZkbcHsx6bdG6kg72':{u:'أدمن تجريبي',role:'admin',rev:1}}};parseAccountDoc(boot);
    await rtPut(ACC_PATH,boot,'');
    g=await rtGet(ACC_PATH);if(!g.data)throw Error('boot');
   }
