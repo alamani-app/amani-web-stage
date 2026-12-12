@@ -59,7 +59,7 @@ img.rc{max-width:100%;border-radius:8px;margin-top:6px}
 <div id="fabw"></div><div id="sh"></div><div id="pullStatus" role="status" aria-live="polite" hidden></div>
 <!-- barcode scanning library omitted in this staging copy: camera scan is out of the approved test scope -->
 <script>
-const DPW='8866283',KEY='amani';
+const DPW='8866283',KEY='amani_stage';
 const curPw=()=>D.pw||DPW;
 let D={products:[],sales:[],debts:[],suppliers:[],needs:[],barcodes:[],seq:1};
 const $=s=>document.querySelector(s);
@@ -67,8 +67,8 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const N=x=>Math.round((+x||0)*100)/100;
 const fm=x=>N(x).toLocaleString('en-US')+' ₪';
 const THEMES=[['pink','وردي','#b8336a'],['purple','بنفسجي','#7b2fbe'],['teal','تركواز','#0e7c7b'],['gold','ذهبي','#a5671b'],['logo','اللوجو','#453224']];
-const curTheme=()=>localStorage.getItem('amani_theme')||'pink';
-function setTheme(t){localStorage.setItem('amani_theme',t);if(t==='pink')document.body.removeAttribute('data-theme');else document.body.setAttribute('data-theme',t);if(view==='home')render()}
+const curTheme=()=>localStorage.getItem('amani_stage_theme')||'pink';
+function setTheme(t){localStorage.setItem('amani_stage_theme',t);if(t==='pink')document.body.removeAttribute('data-theme');else document.body.setAttribute('data-theme',t);if(view==='home')render()}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fd=s=>s?s.split('T')[0]:'';
@@ -76,7 +76,7 @@ function load(){let r=localStorage.getItem(KEY);if(!r&&window.Native){try{r=Nati
  if(r){try{D=Object.assign(D,JSON.parse(r));D=normD(D)}catch(e){}}}
 function save(activity,subject){D.ts=Date.now();const j=JSON.stringify(D);localStorage.setItem(KEY,j);if(window.Native){try{Native.sync(j)}catch(e){}}if(activity)auditEvent(activity,subject);if(window.syQ)syQ();scheduleDue()}
 // images in IndexedDB
-let idb;function db(){return idb||(idb=new Promise((ok,no)=>{const r=indexedDB.open('amani_img',1);r.onupgradeneeded=()=>r.result.createObjectStore('i');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))}
+let idb;function db(){return idb||(idb=new Promise((ok,no)=>{const r=indexedDB.open('amani_stage_img',1);r.onupgradeneeded=()=>r.result.createObjectStore('i');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))}
 async function imgPut(k,v){const d=await db();await new Promise(ok=>{const t=d.transaction('i','readwrite');t.objectStore('i').put(v,k);t.oncomplete=ok;t.onerror=ok;t.onabort=ok});if(window.syImgQ)syImgQ(k,v)}
 async function imgGet(k){const d=await db();const v=await new Promise(ok=>{const r=d.transaction('i').objectStore('i').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)});if(v||!window.syImgGet)return v;return await syImgGet(k)}
 async function imgDel(k){const d=await db();return new Promise(ok=>{const t=d.transaction('i','readwrite');t.objectStore('i').delete(k);t.oncomplete=ok;t.onerror=ok})}
@@ -89,17 +89,17 @@ let CU=null;
 const FB_API_KEY='AIzaSyBLo4BZaLevfSN12q782syUMBlPuR1H2Ck';
 const STAGE_CODE='STAGEDEMN26A';
 async function authFresh(){try{
- const s=JSON.parse(localStorage.getItem('amani_fb')||'null');if(!s||!s.refreshToken)return false;
+ const s=JSON.parse(localStorage.getItem('amani_stage_fb')||'null');if(!s||!s.refreshToken)return false;
  if(window.fbToken&&window.fbExp>Date.now())return true;
  const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+FB_API_KEY,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(s.refreshToken)});
- if(!r.ok){localStorage.removeItem('amani_fb');window.fbToken='';return false}
+ if(!r.ok){localStorage.removeItem('amani_stage_fb');window.fbToken='';return false}
  const j=await r.json();window.fbToken=j.id_token;window.fbExp=Date.now()+(+j.expires_in||3600)*1000-30000;
- localStorage.setItem('amani_fb',JSON.stringify({refreshToken:j.refresh_token||s.refreshToken,uid:j.user_id||s.uid,email:s.email}));return true;
+ localStorage.setItem('amani_stage_fb',JSON.stringify({refreshToken:j.refresh_token||s.refreshToken,uid:j.user_id||s.uid,email:s.email}));return true;
 }catch(e){return false}}
 async function rtFetch(url,opt){if(!(await authFresh()))throw new Error('auth');const sep=url.includes('?')?'&':'?';return fetch(url+sep+'auth='+window.fbToken,opt||{})}
-setInterval(()=>{if(localStorage.getItem('amani_fb'))authFresh()},10*60*1000);
+setInterval(()=>{if(localStorage.getItem('amani_stage_fb'))authFresh()},10*60*1000);
 let auditUploading=false,auditRemote=[],auditReportReady=false;
-const auditQueueKey='amani_demo_audit_queue_v2';
+const auditQueueKey='amani_stage_demo_audit_queue_v2';
 function auditQueue(){return JSON.parse(localStorage.getItem(auditQueueKey)||'[]')}
 function auditPutQueue(q){localStorage.setItem(auditQueueKey,JSON.stringify(q))}
 
@@ -125,7 +125,7 @@ async function auditGetReport(day){
  if(accountOwner())auditDisplay(day);
 }
 
-const AUDIT_KEY='amani_demo_activity_v1',AUDIT_TICK=15000,AUDIT_MAX_GAP=20000;
+const AUDIT_KEY='amani_stage_demo_activity_v1',AUDIT_TICK=15000,AUDIT_MAX_GAP=20000;
 const AUDIT_DAY=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Hebron',year:'numeric',month:'2-digit',day:'2-digit'});
 const AUDIT_CLOCK=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Hebron',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 const AUDIT_LABELS={'entry':'دخول','product.add':'إضافة منتج','product.edit':'تعديل منتج','product.delete':'حذف منتج','sale.add':'بيع','sale.delete':'حذف بيع','purchase.add':'شراء / حفظ طلبية','purchase.delete':'حذف طلبية','purchase.return':'إرجاع مشتريات','purchase.pay':'دفع لمورّد','purchase.edit':'تعديل طلبية','supplier.add':'إضافة مورّد','supplier.edit':'تعديل مورّد','supplier.delete':'حذف مورّد','supplier.item.add':'إضافة غرض لمورّد','supplier.item.delete':'حذف غرض لمورّد','supplier.txn.add':'إضافة حركة لمورّد','supplier.txn.delete':'حذف حركة لمورّد','need.add':'إضافة غرض للنواقص','need.edit':'تعديل غرض بالنواقص','need.delete':'حذف غرض من النواقص','debt.pay':'تسديد دين','debt.edit':'تعديل موعد السداد','barcode.delete':'حذف باركود','account.add':'إضافة مستخدم','account.edit':'تعديل مستخدم','account.delete':'حذف مستخدم','settings.password':'تغيير كلمة السر','settings.recovery':'تعديل إعداد الاسترجاع','settings.restore':'استرجاع نسخة','settings.reset':'تصفير بيانات الاختبار'};
@@ -230,7 +230,7 @@ function auditTransactionLine(s){
 // Prototype: separate shop roster with compare-and-swap, never part of retail snapshots.
 // A real release must replace the legacy transport with shop-owner-authorized access.
 const ACCOUNT_QA=true;
-const ACC_PATH='accounts_v2', ACC_KEY='amani_accounts_v2:', ACC_SESSION='amani_sess';
+const ACC_PATH='accounts_v2', ACC_KEY='amani_stage_accounts_v2:', ACC_SESSION='amani_stage_sess';
 let accountDoc=null,accountShop=null,accountReachable=false,accountPutBusy=false,accountPoll=null,userForm=null;
 const accountOwner=()=>!!CU&&CU.role==='owner';
 const validUserRole=r=>r==='admin'||r==='cashier';
@@ -253,7 +253,7 @@ function getAccounts(){return ACCOUNT_QA&&accountShop===syCode()&&!!accountDoc?a
 function accountStoreSession(){localStorage.setItem(ACC_SESSION,JSON.stringify(CU))}
 function accountEndSession(){
  if(!CU||CU.role==='owner')return;
- try{localStorage.removeItem(ACC_SESSION);localStorage.removeItem('amani_fb');window.fbToken='';sessionStorage.removeItem('amani_view')}catch(e){}
+ try{localStorage.removeItem(ACC_SESSION);localStorage.removeItem('amani_stage_fb');window.fbToken='';sessionStorage.removeItem('amani_stage_view')}catch(e){}
  auditPause();stopScan();closeSheet();CU=null;
  $('#lock').style.display='';$('#lo').style.display='none';$('#pw').value='';$('#un').value='';
  $('#err').textContent='تغيّرت بيانات حسابك. ادخل ببياناتك الجديدة.';
@@ -375,7 +375,7 @@ async function unlock(){const un=$('#un').value.trim(),pw=$('#pw').value;
   if(!r.ok)throw Error('signin');
   const j=await r.json();
   window.fbToken=j.idToken;window.fbExp=Date.now()+(+j.expiresIn||3600)*1000-30000;
-  localStorage.setItem('amani_fb',JSON.stringify({refreshToken:j.refreshToken,uid:j.localId,email:un}));
+  localStorage.setItem('amani_stage_fb',JSON.stringify({refreshToken:j.refreshToken,uid:j.localId,email:un}));
   let g;try{g=await rtGet(ACC_PATH)}catch(e){g={data:null}}
   if(!g.data){
    // First-run bootstrap for the isolated test copy: rules allow roster creation only to the provisioned owner uid.
@@ -387,11 +387,11 @@ async function unlock(){const un=$('#un').value.trim(),pw=$('#pw').value;
   if(d.owner===j.localId){doLogin('Amani','owner',null,j.localId);return}
   const x=d.rows.find(y=>y.id===j.localId);if(!x)throw Error('member');
   doLogin(x.u,x.role,x);
- }catch(e){window.fbToken='';localStorage.removeItem('amani_fb');$('#err').textContent='\u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u062f\u062e\u0648\u0644 \u063a\u064a\u0631 \u0635\u062d\u064a\u062d\u0629'}
+ }catch(e){window.fbToken='';localStorage.removeItem('amani_stage_fb');$('#err').textContent='\u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u062f\u062e\u0648\u0644 \u063a\u064a\u0631 \u0635\u062d\u064a\u062d\u0629'}
 }
-function doLogin(u,role,x,uid){auditPause();CU=x?accountSession(x):{u:u,role:role};if(uid)CU.uid=uid;try{sessionStorage.removeItem('amani_view');localStorage.setItem('amani_sess',JSON.stringify(CU))}catch(e){}$('#lock').style.display='none';$('#pw').value='';$('#un').value='';syBanner();auditEvent('entry');enterApp()}
+function doLogin(u,role,x,uid){auditPause();CU=x?accountSession(x):{u:u,role:role};if(uid)CU.uid=uid;try{sessionStorage.removeItem('amani_stage_view');localStorage.setItem('amani_stage_sess',JSON.stringify(CU))}catch(e){}$('#lock').style.display='none';$('#pw').value='';$('#un').value='';syBanner();auditEvent('entry');enterApp()}
 function enterApp(){$('#lo').style.display='';if(CU.role==='cashier')newSale();else go('home')}
-function logout(){auditPause();stopScan();CU=null;window.fbToken='';try{localStorage.removeItem('amani_fb');localStorage.removeItem('amani_sess');sessionStorage.removeItem('amani_view')}catch(e){}location.reload()}
+function logout(){auditPause();stopScan();CU=null;window.fbToken='';try{localStorage.removeItem('amani_stage_fb');localStorage.removeItem('amani_stage_sess');sessionStorage.removeItem('amani_stage_view')}catch(e){}location.reload()}
 $('#pw')&&$('#pw').addEventListener('keydown',e=>{if(e.key==='Enter')unlock()});
 $('#un')&&$('#un').addEventListener('keydown',e=>{if(e.key==='Enter')unlock()});
 function forgot(){if(!D.sq||!D.sa){sheet('<h3>استرجاع كلمة السر</h3><div class="sm">لم يتم تعيين سؤال سري بعد. ادخل بكلمة السر الحالية ثم عيّن سؤالاً وجواباً من الإعدادات.</div>');return}
@@ -402,11 +402,11 @@ function setNewPw(){const a=$('#np1').value,b=$('#np2').value;if(a.length<4){$('
 let view='home';
 function go(v,arg){stopScan();if(CU&&CU.role==='cashier'&&v!=='needs'&&v!=='debts'){newSale();return}if(CU&&CU.role!=='owner'&&v==='settings')v='home';view=v;window.scrollTo(0,0);render(arg);rememberView()}
 const TT={home:'الأماني كوزماتك',products:'المنتجات',sales:'المبيعات',debts:'الديون المستحقة',suppliers:'محلات التوريد',needs:'نواقص المحل',stats:'الإحصائية',settings:'الإعدادات'};
-function rememberView(){if(!CU)return;try{sessionStorage.setItem('amani_view',JSON.stringify({u:CU.u,role:CU.role,view,q:view==='products'?$('#q')?.value||'':'',per:view==='stats'?per:''}))}catch(e){}}
+function rememberView(){if(!CU)return;try{sessionStorage.setItem('amani_stage_view',JSON.stringify({u:CU.u,role:CU.role,view,q:view==='products'?$('#q')?.value||'':'',per:view==='stats'?per:''}))}catch(e){}}
 function restoreView(){
  if(!CU)return false;
  try{const nav=performance.getEntriesByType('navigation')[0];if(nav?nav.type!=='reload':performance.navigation?.type!==1)return false;
-  const r=JSON.parse(sessionStorage.getItem('amani_view')||'null');if(!r||r.u!==CU.u||r.role!==CU.role)return false;
+  const r=JSON.parse(sessionStorage.getItem('amani_stage_view')||'null');if(!r||r.u!==CU.u||r.role!==CU.role)return false;
   const allowed=CU.role==='cashier'?['newsale','needs','debts']:Object.keys(TT).filter(v=>v!=='settings'||CU.role==='owner').concat('newsale');
   if(!allowed.includes(r.view))return false;
   if(r.view==='newsale'){newSale();return true}
@@ -463,19 +463,19 @@ async function bkImport(el){const f=el.files[0];if(!f)return;let o;try{o=JSON.pa
  bkSnap('قبل استيراد ملف');try{await bkPush()}catch(e){}
  D=Object.assign({products:[],sales:[],debts:[],suppliers:[],needs:[],barcodes:[],seq:1},normD(o));save('settings.restore');alert('تم الاستيراد ✅');closeSheet();go('home')}
 function doRestore(){try{const o=JSON.parse($('#rt').value);if(!o.products)throw 0;if(!confirm('استبدال كل البيانات الحالية؟'))return;bkSnap('قبل استرجاع نص');D=Object.assign({products:[],sales:[],debts:[],suppliers:[],needs:[],barcodes:[],seq:1},normD(o));save('settings.restore');closeSheet();go('home')}catch(e){alert('نص غير صالح')}}
-function wkDue(){try{return Date.now()-(+localStorage.getItem('amani_wkbk')||0)>14*864e5}catch(e){return false}}
-function bkExportWk(){backup();try{localStorage.setItem('amani_wkbk',Date.now())}catch(e){}render()}
-async function bkNowWk(){if(!syCode()){codeSheet();return}bkSnap('أسبوعي');await bkPush();try{localStorage.setItem('amani_wkbk',Date.now())}catch(e){}alert('انحفظت نسخة بقاعدة البيانات ✅');render()}
-async function wkAuto(){if(!(CU&&CU.role==='owner')||!syCode())return;try{if(Date.now()-(+localStorage.getItem('amani_wkbk2')||0)<=14*864e5)return;await bkPush();localStorage.setItem('amani_wkbk2',Date.now())}catch(e){}}
+function wkDue(){try{return Date.now()-(+localStorage.getItem('amani_stage_wkbk')||0)>14*864e5}catch(e){return false}}
+function bkExportWk(){backup();try{localStorage.setItem('amani_stage_wkbk',Date.now())}catch(e){}render()}
+async function bkNowWk(){if(!syCode()){codeSheet();return}bkSnap('أسبوعي');await bkPush();try{localStorage.setItem('amani_stage_wkbk',Date.now())}catch(e){}alert('انحفظت نسخة بقاعدة البيانات ✅');render()}
+async function wkAuto(){if(!(CU&&CU.role==='owner')||!syCode())return;try{if(Date.now()-(+localStorage.getItem('amani_stage_wkbk2')||0)<=14*864e5)return;await bkPush();localStorage.setItem('amani_stage_wkbk2',Date.now())}catch(e){}}
 
 // ===== مزامنة برمز المتجر (بدون حساب جوجل) =====
 const RTDB='https://amani-synthetic-web-test-default-rtdb.firebaseio.com';
 const isNat=()=>!!window.Native;
 window.syMsg=window.syMsg||'';let syBusy=false,syTm=null;
 function syStat(m){window.syMsg=m;const e=$('#syst');if(e)e.textContent=m}
-const syBase=()=>+(localStorage.getItem('amani_base')||0);
-function syBaseData(){try{return JSON.parse(localStorage.getItem('amani_based')||'null')}catch(e){return null}}
-function sySetBase(state,ts){localStorage.setItem('amani_base',String(ts));try{localStorage.setItem('amani_based',JSON.stringify(state))}catch(e){}}
+const syBase=()=>+(localStorage.getItem('amani_stage_base')||0);
+function syBaseData(){try{return JSON.parse(localStorage.getItem('amani_stage_based')||'null')}catch(e){return null}}
+function sySetBase(state,ts){localStorage.setItem('amani_stage_base',String(ts));try{localStorage.setItem('amani_stage_based',JSON.stringify(state))}catch(e){}}
 function merge3(B,L,R){const out=Object.assign({},L);
  ['products','sales','debts','suppliers','needs','barcodes'].forEach(k=>{const bm=new Map();((B&&B[k])||[]).forEach(x=>bm.set(x.id,x));const lm=new Map();(L[k]||[]).forEach(x=>lm.set(x.id,x));const rm=new Map();(R[k]||[]).forEach(x=>rm.set(x.id,x));
   const ids=new Set([...bm.keys(),...lm.keys(),...rm.keys()]);const res=[];
@@ -490,8 +490,8 @@ function merge3(B,L,R){const out=Object.assign({},L);
  out.users=ures;
  const nw=(L.ts||0)>=(R.ts||0)?L:R;out.pw=nw.pw;out.sq=nw.sq;out.sa=nw.sa;
  out.rz=Math.max(L.rz||0,R.rz||0);out.seq=Math.max(L.seq||1,R.seq||1);return out}
-function syCode(){return localStorage.getItem('amani_code')||STAGE_CODE}
-function setCode(c){c=(c||'').toUpperCase().replace(/[^A-Z2-9]/g,'');localStorage.setItem('amani_code',c);localStorage.removeItem('amani_base');localStorage.removeItem('amani_based');accountChangeShop();syBanner()}
+function syCode(){return localStorage.getItem('amani_stage_code')||STAGE_CODE}
+function setCode(c){c=(c||'').toUpperCase().replace(/[^A-Z2-9]/g,'');localStorage.setItem('amani_stage_code',c);localStorage.removeItem('amani_stage_base');localStorage.removeItem('amani_stage_based');accountChangeShop();syBanner()}
 function genCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';const r=crypto.getRandomValues(new Uint8Array(12));for(let i=0;i<12;i++)s+=A[r[i]%A.length];return s}
 function fmtCode(c){return c.replace(/(.{4})(?=.)/g,'$1-')}
 const rtUrl=p=>RTDB+'/stores/'+encodeURIComponent(syCode())+'/'+p+'.json';
@@ -507,7 +507,7 @@ async function joinCode(){const i=$('#scode');const c=(i.value||'').toUpperCase(
   if(!incoming||!Array.isArray(incoming.products)||!Array.isArray(incoming.sales)||!Number.isFinite(incoming.ts)||syCode()||localStorage.getItem(KEY)||JSON.stringify(D)!==before)throw Error('fresh-join');
   // An unlinked device with no data pulls before persisting the store code or starting normal sync.
   syAdopt(incoming);setCode(c);sySetBase(D,D.ts);stopScan();closeSheet();CU=null;
-  localStorage.removeItem('amani_sess');sessionStorage.removeItem('amani_view');$('#lock').style.display='';$('#lo').style.display='none';$('#un').value='';$('#pw').value='';
+  localStorage.removeItem('amani_stage_sess');sessionStorage.removeItem('amani_stage_view');$('#lock').style.display='';$('#lo').style.display='none';$('#un').value='';$('#pw').value='';
   syStat('تم جلب بيانات المتجر. سجّل الدخول من جديد.');
  }catch(e){const node=$('#scerr');if(node)node.textContent='ما قدرنا نجلب بيانات المتجر. تأكد من الكود والاتصال.'}
  finally{syBusy=false;syBanner()}
@@ -515,14 +515,14 @@ async function joinCode(){const i=$('#scode');const c=(i.value||'').toUpperCase(
  }setCode(c);closeSheet();syStat('⏳ جاري المزامنة...');await syncNow(true)}
 async function newCode(){if(syCode()&&!confirm('توليد كود جديد؟ لازم كل الأجهزة تدخل الكود الجديد لتتابع المزامنة.'))return;setCode(genCode());closeSheet();syStat('⏳ جاري المزامنة...');await syncNow(true)}
 // ===== نسخ احتياطية =====
-function bkSnap(why){try{const arr=JSON.parse(localStorage.getItem('amani_bks')||'[]');arr.unshift({ts:Date.now(),why:why,data:JSON.parse(JSON.stringify(D))});while(arr.length>5)arr.pop();localStorage.setItem('amani_bks',JSON.stringify(arr))}catch(e){}}
+function bkSnap(why){try{const arr=JSON.parse(localStorage.getItem('amani_stage_bks')||'[]');arr.unshift({ts:Date.now(),why:why,data:JSON.parse(JSON.stringify(D))});while(arr.length>5)arr.pop();localStorage.setItem('amani_stage_bks',JSON.stringify(arr))}catch(e){}}
 function bkCount(o){return (o.products||[]).length+(o.sales||[]).length+(o.debts||[]).length+(o.suppliers||[]).length+(o.needs||[]).length}
 async function bkPush(){if(!syCode())return;try{await rtPut('backups/bk_'+Date.now(),D);const m=await (await rtFetch(rtUrl('backups')+'?shallow=true')).json()||{};const ks=Object.keys(m).sort().reverse();for(const old of ks.slice(10))rtDel('backups/'+old)}catch(e){}}
 async function bkRemote(){if(!syCode())return[];try{const m=await (await rtFetch(rtUrl('backups')+'?shallow=true')).json()||{};return Object.keys(m).sort().reverse().map(k=>({id:k,ts:+k.slice(3)||0}))}catch(e){return[]}}
 async function bkRestoreRemote(id){if(!confirm('استرجاع هالنسخة؟ بتستبدل البيانات الحالية على كل الأجهزة بعد المزامنة.'))return;try{const g=await rtGet('backups/'+id);const o=g.data;if(!o){alert('النسخة غير موجودة');return}bkSnap('قبل استرجاع');D=Object.assign({products:[],sales:[],debts:[],suppliers:[],needs:[],barcodes:[],seq:1},normD(o));save('settings.restore');alert('تم الاسترجاع');closeSheet();go('home')}catch(e){alert('فشل الاسترجاع')}}
-function bkRestoreLocal(i){const arr=JSON.parse(localStorage.getItem('amani_bks')||'[]');const b=arr[i];if(!b)return;if(!confirm('استرجاع هالنسخة؟ بتستبدل البيانات الحالية.'))return;D=Object.assign({products:[],sales:[],debts:[],suppliers:[],needs:[],barcodes:[],seq:1},JSON.parse(JSON.stringify(b.data)));save('settings.restore');alert('تم الاسترجاع');closeSheet();go('home')}
+function bkRestoreLocal(i){const arr=JSON.parse(localStorage.getItem('amani_stage_bks')||'[]');const b=arr[i];if(!b)return;if(!confirm('استرجاع هالنسخة؟ بتستبدل البيانات الحالية.'))return;D=Object.assign({products:[],sales:[],debts:[],suppliers:[],needs:[],barcodes:[],seq:1},JSON.parse(JSON.stringify(b.data)));save('settings.restore');alert('تم الاسترجاع');closeSheet();go('home')}
 async function bkNow(){if(!syCode()){codeSheet();return}bkSnap('يدوي');await bkPush();alert('تم حفظ نسخة احتياطية');rSettings()}
-async function bkView(){const rem=await bkRemote();const loc=JSON.parse(localStorage.getItem('amani_bks')||'[]');
+async function bkView(){const rem=await bkRemote();const loc=JSON.parse(localStorage.getItem('amani_stage_bks')||'[]');
  sheet(`<h3>🛟 النسخ الاحتياطية</h3><div class="sm">نسخة تلقائية بتنحفظ قبل أي تحديث من المزامنة. الاسترجاع بيستبدل البيانات الحالية.</div>
  <h4>على المتجر المشترك</h4>${rem.map(b=>`<div class="it" style="padding:4px 0"><span class="sm">${new Date(b.ts).toLocaleString('ar')}</span><button class="btn s" onclick="bkRestoreRemote('${b.id}')">استرجاع</button></div>`).join('')||'<div class="sm">لا نسخ بعد.</div>'}
  <h4>على هذا الجهاز</h4>${loc.map((b,i)=>`<div class="it" style="padding:4px 0"><span class="sm">${new Date(b.ts).toLocaleString('ar')} · ${esc(b.why||'')} · ${bkCount(b.data)} سجل</span><button class="btn s" onclick="bkRestoreLocal(${i})">استرجاع</button></div>`).join('')||'<div class="sm">لا نسخ بعد.</div>'}`)}
@@ -552,7 +552,7 @@ async function syncNow(inter){
    else if(B&&rt<=base){if(bkCount(D)===0&&bkCount(R)>0){syAdopt(R);newState=R;newBase=rt;pulled=true}else{payload=D;newState=D;newBase=lt}}
    else{bkSnap('قبل دمج');await bkPush();const M=B?merge3(B,D,R):syMerge(D,R);M.ts=Date.now();syAdopt(M);payload=D;newState=M;newBase=M.ts;pulled=true}
    if(payload){const w=await rtPut('data',payload,g.etag);if(w===412)continue}
-   if(newState)sySetBase(newState,newBase);else localStorage.setItem('amani_base',newBase);
+   if(newState)sySetBase(newState,newBase);else localStorage.setItem('amani_stage_base',newBase);
    ok=true;
   }
   if(!ok)throw new Error('conflict');
@@ -596,10 +596,10 @@ function installPullRefresh(){
 }
 function syQ(){if(!syCode())return;clearTimeout(syTm);syTm=setTimeout(()=>syncNow(false),4000)}
 // images
-function syImgQ(k,v){if(!syCode())return;const q=JSON.parse(localStorage.getItem('amani_imgq')||'[]');if(!q.includes(k))q.push(k);localStorage.setItem('amani_imgq',JSON.stringify(q));syQ()}
-async function syFlushImg(){if(!syCode())return;const q=JSON.parse(localStorage.getItem('amani_imgq')||'[]');const keep=[];
+function syImgQ(k,v){if(!syCode())return;const q=JSON.parse(localStorage.getItem('amani_stage_imgq')||'[]');if(!q.includes(k))q.push(k);localStorage.setItem('amani_stage_imgq',JSON.stringify(q));syQ()}
+async function syFlushImg(){if(!syCode())return;const q=JSON.parse(localStorage.getItem('amani_stage_imgq')||'[]');const keep=[];
  for(const k of q){try{const v=await (async()=>{const d=await db();return new Promise(ok=>{const r=d.transaction('i').objectStore('i').get(k);r.onsuccess=()=>ok(r.result)})})();if(!v)continue;await rtPut('imgs/'+k,v)}catch(e){keep.push(k)}}
- localStorage.setItem('amani_imgq',JSON.stringify(keep))}
+ localStorage.setItem('amani_stage_imgq',JSON.stringify(keep))}
 async function syImgGet(k){if(!syCode())return undefined;try{const g=await rtGet('imgs/'+k);if(g.data==null)return undefined;const d=await db();const t=d.transaction('i','readwrite');t.objectStore('i').put(g.data,k);return g.data}catch(e){return undefined}}
 function syBtn(){if(!syCode()){codeSheet();return}syncNow(true)}
 async function resetStore(){if(!syCode()){codeSheet();return}
@@ -610,14 +610,14 @@ async function resetStore(){if(!syCode()){codeSheet();return}
  try{await rtPut('data',empty)}catch(e){alert('تعذر التصفير — تحقق من الإنترنت');return}
  syAdopt(empty);auditEvent('settings.reset');sySetBase(D,D.ts);alert('تم التصفير — كل الأجهزة بتتصفّر عند أول مزامنة');go('home')}
 // ===== دخول بالبصمة / الوجه =====
-const bioGet=()=>{try{return JSON.parse(localStorage.getItem('amani_bio')||'null')}catch(e){return null}};
+const bioGet=()=>{try{return JSON.parse(localStorage.getItem('amani_stage_bio')||'null')}catch(e){return null}};
 async function bioAvail(){try{return!!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}}
 async function bioBtn(){const el=$('#biob');if(!el)return;el.innerHTML='';const b=bioGet();if(b&&await bioAvail()&&accountBioOK(b))el.innerHTML=`<button class="btn o" style="margin-top:8px" onclick="bioUnlock()">👆 دخول بالبصمة / الوجه (${esc(b.u)})</button>`}
 async function bioSetup(){if(!await bioAvail()){alert('البصمة/الوجه غير متاحة على هذا الجهاز أو المتصفح');return}
  try{const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'الأماني كوزماتك'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:CU.u,displayName:CU.u},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});
-  if(cred){localStorage.setItem('amani_bio',JSON.stringify({id:cred.id,...CU}));alert('تم تفعيل الدخول بالبصمة لحساب '+CU.u+' على هذا الجهاز');rSettings()}
+  if(cred){localStorage.setItem('amani_stage_bio',JSON.stringify({id:cred.id,...CU}));alert('تم تفعيل الدخول بالبصمة لحساب '+CU.u+' على هذا الجهاز');rSettings()}
  }catch(e){if(!e||e.name!=='NotAllowedError')alert('تعذر التفعيل')}}
-function bioOff(){localStorage.removeItem('amani_bio');alert('تم إلغاء الدخول بالبصمة على هذا الجهاز');rSettings()}
+function bioOff(){localStorage.removeItem('amani_stage_bio');alert('تم إلغاء الدخول بالبصمة على هذا الجهاز');rSettings()}
 function accountBioOK(b){if(!b||b.role==='owner'||!ACCOUNT_QA||!accountDoc)return !!b;const x=getAccounts().find(a=>a.id===b.accountId);return !!x&&b.shop===accountShop&&b.generation===accountDoc.generation&&x.rev===b.accountRev&&x.role===b.role&&x.u===b.u}
 async function bioUnlock(){const b=bioGet();if(!accountBioOK(b))return;try{const raw=Uint8Array.from(atob(b.id.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));const as=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:raw}],userVerification:'required'}});if(as&&accountBioOK(b))doLogin(b.u,b.role,b.role==='owner'?null:getAccounts().find(a=>a.u===b.u))}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&syCode())syncNow(false)});
@@ -825,9 +825,9 @@ function scheduleDue(){const items=dueItems();
  if(window.Native&&Native.scheduleNotifs){try{const now=Date.now(),arr=[];
   items.forEach(x=>{if(x.days<0)return;[2,1].forEach(off=>{const d=new Date(x.due+'T09:00:00');d.setDate(d.getDate()-off);const at=d.getTime();if(at>now)arr.push({id:x.id+'_'+off,title:off===1?'⏰ دفعة مستحقة غداً':'⏰ دفعة مستحقة بعد يومين',body:(x.kind==='c'?'على ':'لـ')+x.name+' · '+fm(x.amt)+' · الموعد '+x.due,at:at})})});
   Native.scheduleNotifs(JSON.stringify(arr))}catch(e){}}
- else if('Notification' in window&&Notification.permission==='granted'){const log=JSON.parse(localStorage.getItem('amani_nlog')||'{}'),td=today();let ch=false;
+ else if('Notification' in window&&Notification.permission==='granted'){const log=JSON.parse(localStorage.getItem('amani_stage_nlog')||'{}'),td=today();let ch=false;
   items.filter(x=>x.days>=0&&x.days<=2).forEach(x=>{if(log[x.id]===td)return;log[x.id]=td;ch=true;try{new Notification('⏰ دفعة مستحقة قريباً',{body:(x.kind==='c'?'على ':'لـ')+x.name+' · '+fm(x.amt)+' · الموعد '+x.due})}catch(e){}});
-  if(ch)localStorage.setItem('amani_nlog',JSON.stringify(log))}}
+  if(ch)localStorage.setItem('amani_stage_nlog',JSON.stringify(log))}}
 // settings
 function rSettings(){$('#main').innerHTML=`<div class="pg">
  <div class="card"><h3 style="margin-top:0">سجل حركة المستخدم</h3><p class="sm">وقت الدخول والحركات والمدة التقريبية حسب اليوم. للمالك فقط.</p><button class="btn g" onclick="auditGetReport(auditDay(Date.now()))">عرض سجل حركة المستخدم</button></div>
@@ -1073,7 +1073,7 @@ function rStats(){const ks=periods(per),m={};ks.forEach(k=>m[k]={s:0,p:0,n:0,rem
  <h3 style="color:#b8336a">السجل</h3>${ks.filter(k=>m[k].n>0||m[k].s!==0||m[k].p!==0||m[k].rem!==0).map(k=>`<div class="card"><div class="it"><b>${lbl(k,per)}</b><span>${fm(m[k].s)}</span></div><div class="bar" style="width:${m[k].s/mx*100}%"></div><div class="it sm"><span>ربح ${fm(m[k].p)}</span><span>دين جديد ${fm(m[k].rem)}</span></div></div>`).join('')||'<div class="empty">لا يوجد حركة بعد — السجل بيبدأ من أول يوم فيه نشاط</div>'}</div>`}
 // init
 load();if(!D.users)D.users=[];accountLoad();
-try{const us=localStorage.getItem('amani_sess');if(us){CU=us==='1'?{u:'المالك',role:'owner'}:JSON.parse(us);if(CU&&accountCheckSession(true)){$('#lock').style.display='none';$('#lo').style.display=''}else if(CU)accountEndSession()}}catch(e){}
+try{const us=localStorage.getItem('amani_stage_sess');if(us){CU=us==='1'?{u:'المالك',role:'owner'}:JSON.parse(us);if(CU&&accountCheckSession(true)){$('#lock').style.display='none';$('#lo').style.display=''}else if(CU)accountEndSession()}}catch(e){}
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 setTheme(curTheme());
 if(!restoreView()){if(CU&&CU.role==='cashier')newSale();else render()}
