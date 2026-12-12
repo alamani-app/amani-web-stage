@@ -1,0 +1,1 @@
+const C='amani-stage-1';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.json'])));self.skipWaiting()});self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).catch(()=>caches.open(C).then(c=>c.match(e.request))))});
